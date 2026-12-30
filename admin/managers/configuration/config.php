@@ -7,6 +7,12 @@ $uname = "salemt_1";
 $pass = "bP37NkJDVUerFwXq";
 
 
+// Production
+// $host = "localhost";
+// $data_base = "u748217180_salem_db";
+// $uname = "u748217180_salem_shop";
+// $pass = "YYQo:?8hX";
+
 
 $website_name = "Salem Fresh Meat";
 

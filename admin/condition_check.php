@@ -1,7 +1,7 @@
 <?php
 
 if (isset($condition) && $condition == true) {
-    session_start();
+    session_start(array('cookie_httponly' => true, 'cookie_samesite' => 'Lax'));
     if (isset($_SESSION['email']) && isset($_SESSION['token'])) {
         $email = $_SESSION['email'];
         $token = $_SESSION['token'];

@@ -2,44 +2,64 @@
 
 include_once('configuration/config.php');
 
+// Failed queries return false (and are logged) instead of throwing.
+mysqli_report(MYSQLI_REPORT_OFF);
+
 function createConnection() {
     global $host, $uname, $pass, $data_base;
-    //$conn = mysql_connect($host, $username, $password);
-    
-    $conn = new mysqli($host, $uname, $pass, $data_base);
-
-    if ($conn->connect_error) {
-        die("Connection failed: " . $conn->connect_error);
+    static $conn = null;
+    if ($conn === null) {
+        $conn = new mysqli($host, $uname, $pass, $data_base);
+        if ($conn->connect_error) {
+            error_log("Database connection failed: " . $conn->connect_error);
+            http_response_code(500);
+            die("Sorry, the site is temporarily unavailable.");
+        }
+        $conn->set_charset("utf8mb4");
     }
     return $conn;
+}
+
+/**
+ * Runs a query as a prepared statement. Put a ? in $sql for every value and
+ * pass the values in $params. Never join user input into $sql.
+ */
+function runQuery($sql, $params) {
+    $conn = createConnection();
+    $stmt = $conn->prepare($sql);
+    if ($stmt === false) {
+        error_log("Query failed: " . $conn->error);
+        return false;
+    }
+    if (sizeof($params) > 0) {
+        $stmt->bind_param(str_repeat("s", sizeof($params)), ...$params);
+    }
+    if (!$stmt->execute()) {
+        error_log("Query failed: " . $stmt->error);
+        return false;
+    }
+    $result = $stmt->get_result();
+    return $result === false ? true : $result;
 }
 
 function closeConnection() {
     mysql_close($conn);
 }
 
-function insert($sql) {
-//    $log_file = "./my-errors.log";
-//    error_log($sql."\n", 3, $log_file);
-    
-    $conn = createConnection();
-    return $conn->query($sql);
+function insert($sql, $params = array()) {
+    return runQuery($sql, $params);
 }
 
-function update($sql) {
-    $conn = createConnection();
-    return $conn->query($sql);
+function update($sql, $params = array()) {
+    return runQuery($sql, $params);
 }
 
-function select($sql) {
-    $conn = createConnection();
-    $result = $conn->query($sql);
-    return $result;
+function select($sql, $params = array()) {
+    return runQuery($sql, $params);
 }
 
-function delete($sql) {
-    $conn = createConnection();
-    return $conn->query($sql);
+function delete($sql, $params = array()) {
+    return runQuery($sql, $params);
 }
 
 function getData($sql, $cols) {
@@ -53,10 +73,13 @@ function getData($sql, $cols) {
     return $data;
 }
 
-function getDataFromQuery($sql) {
+function getDataFromQuery($sql, $params = array()) {
     $fields = array();
     $data = array();
-    $result = select($sql);
+    $result = select($sql, $params);
+    if ($result === false) {
+        return array();
+    }
     $i = 0;
     while ($i < mysqli_num_fields($result)) {
         $field = mysqli_fetch_field_direct($result, $i);
@@ -85,10 +108,13 @@ function getDatas($sql, $cols) {
     return $datas;
 }
 
-function getDatasFromQuery($sql) {
+function getDatasFromQuery($sql, $params = array()) {
     $fields = array();
     $datas = array();
-    $result = select($sql);
+    $result = select($sql, $params);
+    if ($result === false) {
+        return array();
+    }
     $i = 0;
     while ($i < mysqli_num_fields($result)) {
         $field = mysqli_fetch_field_direct($result, $i);

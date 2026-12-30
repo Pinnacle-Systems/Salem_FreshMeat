@@ -27,7 +27,7 @@ if (isset($_POST['product_name']) && isset($_POST['product_image'])) {
         $status = false;
         $msg = "Product name already exist";
     }
-    if ($sattus && $categoryId == "null") {
+    if ($status && $categoryId == "null") {
         $status = false;
         $msg = "Please select a category";
     }
@@ -48,7 +48,7 @@ if (isset($_POST['product_name']) && isset($_POST['product_image'])) {
 //        $msg = "Please enter the net weight.";
 //    }
     if ($status && ($totalAmount == null || $totalAmount == "")) {
-        $status == false;
+        $status = false;
         $msg = "Please enter the total amount.";
     }
     if ($status && ($finalAmount == null || $finalAmount == "")) {
@@ -213,7 +213,7 @@ if (isset($_SESSION['STATUS']) && isset($_SESSION['MESSAGE'])) {
                                             </svg>
                                         </a>
                                         <a href="javascript:void(0)" class="delete" data-id="<?php echo $products[$i]['PRODUCT_MASTER_ID']; ?>"
-                                           data-name="<?php echo $categories[$i]['CATEGORY_NAME']; ?>">
+                                           data-name="<?php echo $products[$i]['PRODUCT_NAME']; ?>">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="red" class="bi bi-trash-fill" viewBox="0 0 16 16">
                                             <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1H2.5zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5zM8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5zm3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0z"/>
                                             </svg>

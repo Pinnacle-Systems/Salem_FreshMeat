@@ -15,6 +15,22 @@
  * 
  *  */
 
+session_start(array('cookie_httponly' => true, 'cookie_samesite' => 'Lax'));
+include_once('managers/admin_manager.php');
+if (!isset($_SESSION['email']) || !isset($_SESSION['token']) || !isvalidAdminToken($_SESSION['email'], $_SESSION['token'])) {
+    exit(json_encode(array("statusCode" => 201, "MESSAGE" => "Please log in again.")));
+}
+
+// Returns a safe extension based on the file's real content, or "" if it is not an allowed image.
+function getUploadedImageExtension($file) {
+    $allowed = array(IMAGETYPE_JPEG => "jpg", IMAGETYPE_PNG => "png", IMAGETYPE_GIF => "gif", IMAGETYPE_WEBP => "webp");
+    if ($file["error"] !== UPLOAD_ERR_OK) {
+        return "";
+    }
+    $info = @getimagesize($file["tmp_name"]);
+    return ($info !== false && isset($allowed[$info[2]])) ? $allowed[$info[2]] : "";
+}
+
 if (isset($_POST['request'])) {
     $request = $_POST['request'];
     $errorStatus = true;
@@ -121,15 +137,11 @@ if (isset($_POST['request'])) {
         include_once('managers/utils/date_utils.php');
         include_once('managers/category_manager.php');
         $errorStatus = false;
-        $uploadfile = $_FILES["file1"];
         $folderPath = "../img/category/";
-        $name = $_FILES["file1"]["name"];
-        $path_parts = pathinfo($_FILES["file1"]["name"]);
-        $extension = $path_parts['extension'];
-        $size = $_FILES["file1"]["size"];
+        $extension = getUploadedImageExtension($_FILES["file1"]);
         $date = getCurrentDate($timestamp_format);
         $new_name = getNewFileName($date, $extension, 0);
-        if (move_uploaded_file($_FILES["file1"]["tmp_name"], $folderPath . $new_name)) {
+        if ($extension != "" && move_uploaded_file($_FILES["file1"]["tmp_name"], $folderPath . $new_name)) {
             echo json_encode(array("statusCode" => 200,
                 "NAME" => $new_name));
         } else {
@@ -141,15 +153,11 @@ if (isset($_POST['request'])) {
         include_once('managers/utils/date_utils.php');
         include_once('managers/product_manager.php');
         $errorStatus = false;
-        $uploadfile = $_FILES["file1"];
         $folderPath = "../img/products/";
-        $name = $_FILES["file1"]["name"];
-        $path_parts = pathinfo($_FILES["file1"]["name"]);
-        $extension = $path_parts['extension'];
-        $size = $_FILES["file1"]["size"];
+        $extension = getUploadedImageExtension($_FILES["file1"]);
         $date = getCurrentDate($timestamp_format);
         $new_name = getNewProductFileName($date, $extension, 0);
-        if (move_uploaded_file($_FILES["file1"]["tmp_name"], $folderPath . $new_name)) {
+        if ($extension != "" && move_uploaded_file($_FILES["file1"]["tmp_name"], $folderPath . $new_name)) {
             echo json_encode(array("statusCode" => 200,
                 "NAME" => $new_name));
         } else {

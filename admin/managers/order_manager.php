@@ -4,13 +4,13 @@ include_once('database_manager.php');
 include_once('utils/utils.php');
 
 function getOrderByTransactionId($transactionId) {
-    $sql = "SELECT * FROM " . getOrderTableName() . " WHERE TRANSACTION_ID = '$transactionId'";
-    return getDataFromQuery($sql);
+    $sql = "SELECT * FROM " . getOrderTableName() . " WHERE TRANSACTION_ID = ?";
+    return getDataFromQuery($sql, array($transactionId));
 }
 
 function getOrderedProductsByTransactionId($transactionId) {
-    $sql = "SELECT * FROM " . getOrderedTableName() . " WHERE TRANSACTION_ID = '$transactionId'";
-    return getDatasFromQuery($sql);
+    $sql = "SELECT * FROM " . getOrderedTableName() . " WHERE TRANSACTION_ID = ?";
+    return getDatasFromQuery($sql, array($transactionId));
 }
 
 function doesTransactionIdExist($transactionId) {
@@ -33,20 +33,20 @@ function addOrder($transactionId, $customerName, $customerEmail, $customerMobile
         $customerPincode, $paymentMethod) {
     $sql = "INSERT INTO " . getOrderTableName() . " (TRANSACTION_ID,CUSTOMER_NAME,CUSTOMER_EMAIL,CUSTOMER_MOBILE,"
             . "CUSTOMER_STREET_ADDRESS,CUSTOMER_TOWN_CITY,CUSTOMER_PINCODE,ORDER_STATUS,PAYMENT_METHOD) "
-            . "VALUES('$transactionId','$customerName','$customerEmail','$customerMobile','$customerStreetAddress',"
-            . "'$customerTownCity','$customerPincode',0,'$paymentMethod')";
-    return insert($sql);
+            . "VALUES(?,?,?,?,?,?,?,0,?)";
+    return insert($sql, array($transactionId, $customerName, $customerEmail, $customerMobile, $customerStreetAddress,
+        $customerTownCity, $customerPincode, $paymentMethod));
 }
 
 function addOrderedProducts($transactionId, $productName, $productQuantity, $productTotalAmount, $productFinalAmount, $count) {
     $sql = "INSERT INTO " . getOrderedTableName() . " (TRANSACTION_ID,PRODUCT_NAME,PRODUCT_QUANTITY,PRODUCT_TOTAL_AMOUNT,PRODUCT_FINAL_AMOUNT,NUMBER_OF_PRODUCTS) "
-            . "VALUES('$transactionId','$productName','$productQuantity','$productTotalAmount','$productFinalAmount','$count')";
-    return insert($sql);
+            . "VALUES(?,?,?,?,?,?)";
+    return insert($sql, array($transactionId, $productName, $productQuantity, $productTotalAmount, $productFinalAmount, $count));
 }
 
 function updateOrder($transactionId, $paymentId, $status) {
-    $sql = "UPDATE " . getOrderTableName() . " SET ORDER_STATUS = $status,PAYMENT_ID='$paymentId' WHERE TRANSACTION_ID = '$transactionId'";
-    return update($sql);
+    $sql = "UPDATE " . getOrderTableName() . " SET ORDER_STATUS = ?,PAYMENT_ID = ? WHERE TRANSACTION_ID = ?";
+    return update($sql, array((int) $status, $paymentId, $transactionId));
 }
 
 function compose_mail($transactionId, $paymentId) {

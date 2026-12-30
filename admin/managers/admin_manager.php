@@ -7,8 +7,8 @@ include_once('utils/security_utils.php');
 function getAdminByEmailAndPassword($email, $password) {
     $admin = array();
     $enc_pass = encodeDatabaseData($password);
-    $sql = "SELECT * FROM " . getAdminTableName() . " WHERE ADMIN_EMAIL = '$email' AND STATUS = 1";
-    $result = select($sql);
+    $sql = "SELECT * FROM " . getAdminTableName() . " WHERE ADMIN_EMAIL = ? AND STATUS = 1";
+    $result = select($sql, array($email));
     if ($result->num_rows > 0) {
         if ($row = $result->fetch_assoc()) {
             $db_email = $row['ADMIN_EMAIL'];
@@ -24,8 +24,8 @@ function getAdminByEmailAndPassword($email, $password) {
 }
 
 function isvalidAdminToken($email, $token) {
-    $sql = "SELECT * FROM " . getAdminTokenTable() . " WHERE  ADMIN_EMAIL = '$email'";
-    $result = select($sql);
+    $sql = "SELECT * FROM " . getAdminTokenTable() . " WHERE  ADMIN_EMAIL = ?";
+    $result = select($sql, array($email));
     if ($row = $result->fetch_assoc()) {
         if ($token == $row['TOKEN']) {
             return true;
@@ -37,8 +37,8 @@ function isvalidAdminToken($email, $token) {
 function getAdminByEmail($email) {
     $admin = array();
     $sql = "SELECT * FROM " . getAdminTableName()
-            . " WHERE ADMIN_EMAIL = '$email' AND STATUS = 1";
-    $result = select($sql);
+            . " WHERE ADMIN_EMAIL = ? AND STATUS = 1";
+    $result = select($sql, array($email));
     if ($row = $result->fetch_assoc()) {
         $admin['ADMIN_MASTER_ID'] = $row['ADMIN_MASTER_ID'];
         $admin['ADMIN_NAME'] = $row['ADMIN_NAME'];
@@ -50,16 +50,16 @@ function getAdminByEmail($email) {
 
 function setAdminToken($email, $length) {
     $token = getRandomCode($length);
-    $sql = "SELECT * FROM " . getAdminTokenTable() . " WHERE ADMIN_EMAIL = '$email'";
-    $result = select($sql);
+    $sql = "SELECT * FROM " . getAdminTokenTable() . " WHERE ADMIN_EMAIL = ?";
+    $result = select($sql, array($email));
     if ($result->num_rows > 0) {
         $sql = "UPDATE " . getAdminTokenTable()
-                . " SET TOKEN = '$token' WHERE ADMIN_EMAIL = '$email'";
+                . " SET TOKEN = ? WHERE ADMIN_EMAIL = ?";
     } else {
-        $sql = "INSERT INTO " . getAdminTokenTable() . " (ADMIN_EMAIL,TOKEN)"
-                . " VALUES('$email','$token')";
+        $sql = "INSERT INTO " . getAdminTokenTable() . " (TOKEN,ADMIN_EMAIL)"
+                . " VALUES(?,?)";
     }
-    if (insert($sql)) {
+    if (insert($sql, array($token, $email))) {
         return $token;
     }
     return '';

@@ -17,25 +17,25 @@ function getProductSummary() {
  */
 function getProductsByFilterAndLimit($filter, $limit, $count) {
     $sql = "SELECT * FROM " . getProductTableName();
-    $filter != "null" ? $sql .= " WHERE PRODUCT_STATUS = $filter ORDER BY PRODUCT_MASTER_ID DESC" : $sql .= " ORDER BY PRODUCT_MASTER_ID DESC";
-    $limit != "null" ? $sql .= " LIMIT $limit,$count" : "";
+    $filter != "null" ? $sql .= " WHERE PRODUCT_STATUS = " . (int) $filter . " ORDER BY PRODUCT_MASTER_ID DESC" : $sql .= " ORDER BY PRODUCT_MASTER_ID DESC";
+    $limit != "null" ? $sql .= " LIMIT " . (int) $limit . "," . (int) $count : "";
     return getDatasFromQuery($sql);
 }
 
 function getProductsByCategory($categoryId) {
-    $sql = "SELECT * FROM " . getProductTableName() . " WHERE CATEGORY_MASTER_ID = $categoryId";
-    return getDatasFromQuery($sql);
+    $sql = "SELECT * FROM " . getProductTableName() . " WHERE CATEGORY_MASTER_ID = ?";
+    return getDatasFromQuery($sql, array((int) $categoryId));
 }
 
 function getProductById($productId) {
-    $sql = "SELECT * FROM " . getProductTableName() . " WHERE PRODUCT_MASTER_ID = $productId";
-    return getDataFromQuery($sql);
+    $sql = "SELECT * FROM " . getProductTableName() . " WHERE PRODUCT_MASTER_ID = ?";
+    return getDataFromQuery($sql, array((int) $productId));
 }
 
 function getProductsByMutipleId($productIdArray) {
     $sql = "SELECT * FROM " . getProductTableName() . " WHERE ";
     for ($i = 0; $i < sizeof($productIdArray); $i++) {
-        $sql .= "PRODUCT_MASTER_ID = $productIdArray[$i]";
+        $sql .= "PRODUCT_MASTER_ID = " . (int) $productIdArray[$i];
         if (($i + 1) != sizeof($productIdArray)) {
             $sql .= " OR ";
         }
@@ -44,11 +44,13 @@ function getProductsByMutipleId($productIdArray) {
 }
 
 function doesProductNameExist($productName, $exceptionId) {
-    $sql = "SELECT * FROM " . getProductTableName() . " WHERE PRODUCT_NAME = '$productName'";
+    $sql = "SELECT * FROM " . getProductTableName() . " WHERE PRODUCT_NAME = ?";
+    $params = array($productName);
     if ($exceptionId != "null") {
-        $sql .= " AND PRODUCT_MASTER_ID != $exceptionId";
+        $sql .= " AND PRODUCT_MASTER_ID != ?";
+        $params[] = (int) $exceptionId;
     }
-    $product = getDataFromQuery($sql);
+    $product = getDataFromQuery($sql, $params);
     if (sizeof($product) > 0) {
         return true;
     }
@@ -62,36 +64,37 @@ function addProduct($productName, $productImage, $perfectFor, $grossWeight,
     $sql = "INSERT INTO " . getProductTableName() . " (PRODUCT_NAME,PRODUCT_IMAGE,PERFECT_FOR,GROSS_WEIGHT,NET_WEIGHT,"
             . "TOTAL_AMOUNT,FINAL_AMOUNT,DELIVERY_TIME,PRODUCT_STATUS,PRODUCT_CREATED_DATE,PRODUCT_CREATED_BY,"
             . "CATEGORY_MASTER_ID) "
-            . "VALUES('$productName','$productImage','$perfectFor','$grossWeight','$netWeight','$totalAmount',"
-            . "'$finalAmount','$deliveryTime',$productStatus,'$date',$createdBy,$categoryId)";
-    return insert($sql);
+            . "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
+    return insert($sql, array($productName, $productImage, $perfectFor, $grossWeight, $netWeight, $totalAmount,
+        $finalAmount, $deliveryTime, (int) $productStatus, $date, (int) $createdBy, (int) $categoryId));
 }
 
 function updateProduct($productName, $productImage, $categoryId, $perfectFor, $grossWeight, $netWeight, $totalAmount,
         $finalAmount, $deliveryTime, $productStatus, $productId) {
     $sql = "UPDATE " . getProductTableName() . " SET "
-            . "PRODUCT_NAME = '$productName', "
-            . "PRODUCT_IMAGE = '$productImage', "
-            . "CATEGORY_MASTER_ID = $categoryId, "
-            . "PERFECT_FOR = '$perfectFor', "
-            . "GROSS_WEIGHT = '$grossWeight', "
-            . "NET_WEIGHT = '$netWeight', "
-            . "TOTAL_AMOUNT = '$totalAmount', "
-            . "FINAL_AMOUNT = '$finalAmount', "
-            . "DELIVERY_TIME = '$deliveryTime', "
-            . "PRODUCT_STATUS = $productStatus "
-            . "WHERE PRODUCT_MASTER_ID = $productId";
-    return update($sql);
+            . "PRODUCT_NAME = ?, "
+            . "PRODUCT_IMAGE = ?, "
+            . "CATEGORY_MASTER_ID = ?, "
+            . "PERFECT_FOR = ?, "
+            . "GROSS_WEIGHT = ?, "
+            . "NET_WEIGHT = ?, "
+            . "TOTAL_AMOUNT = ?, "
+            . "FINAL_AMOUNT = ?, "
+            . "DELIVERY_TIME = ?, "
+            . "PRODUCT_STATUS = ? "
+            . "WHERE PRODUCT_MASTER_ID = ?";
+    return update($sql, array($productName, $productImage, (int) $categoryId, $perfectFor, $grossWeight, $netWeight,
+        $totalAmount, $finalAmount, $deliveryTime, (int) $productStatus, (int) $productId));
 }
 
 function deleteProductByCategoryId($categoryId) {
-    $sql = "DELETE FROM " . getProductTableName() . " WHERE CATEGORY_MASTER_ID = $categoryId";
-    return delete($sql);
+    $sql = "DELETE FROM " . getProductTableName() . " WHERE CATEGORY_MASTER_ID = ?";
+    return delete($sql, array((int) $categoryId));
 }
 
 function deleteProduct($productId) {
-    $sql = "DELETE FROM " . getProductTableName() . " WHERE PRODUCT_MASTER_ID = $productId";
-    return delete($sql);
+    $sql = "DELETE FROM " . getProductTableName() . " WHERE PRODUCT_MASTER_ID = ?";
+    return delete($sql, array((int) $productId));
 }
 
 function getNewProductFileName($date, $extension, $num) {

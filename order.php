@@ -2,6 +2,9 @@
 include_once('admin/managers/product_manager.php');
 if (isset($_GET['product'])) {
     $product = getProductById($_GET['product']);
+    if (sizeof($product) == 0) {
+        exit(header("location:products.php"));
+    }
 } else {
     exit(header("location:products.php"));
 }

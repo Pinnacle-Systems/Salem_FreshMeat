@@ -1,5 +1,5 @@
 <?php
-session_start();
+session_start(array('cookie_httponly' => true, 'cookie_samesite' => 'Lax'));
 if (isset($_SESSION['email']) && isset($_SESSION['token'])) {
     exit(header("location:index.php"));
 }
@@ -12,6 +12,7 @@ if (isset($_POST['email']) && isset($_POST['password'])) {
     if (sizeof($admin) > 0 && $admin['ADMIN_EMAIL'] == $email) {
         $token = setAdminToken($email, 50);
         if ($token != '') {
+            session_regenerate_id(true);
             $_SESSION['email'] = $email;
             $_SESSION['token'] = $token;
             exit(header("location:index.php"));

@@ -1,0 +1,4 @@
+# Never run scripts from the upload folders
+<FilesMatch "(?i)\.(php[0-9]*|phtml|phar)$">
+    Require all denied
+</FilesMatch>

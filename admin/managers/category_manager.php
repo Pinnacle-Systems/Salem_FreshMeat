@@ -10,22 +10,24 @@ function getCategorySummary() {
 
 function getCategoriesByFilterAndLimit($filter, $limit, $count) {
     $sql = "SELECT * FROM " . getCategoryTableName();
-    $filter != "null" ? $sql .= " WHERE CATEGORY_STATUS = $filter ORDER BY CATEGORY_MASTER_ID DESC" : $sql .= " ORDER BY CATEGORY_MASTER_ID DESC";
-    $limit != "null" ? $sql .= " LIMIT $limit,$count" : "";
+    $filter != "null" ? $sql .= " WHERE CATEGORY_STATUS = " . (int) $filter . " ORDER BY CATEGORY_MASTER_ID DESC" : $sql .= " ORDER BY CATEGORY_MASTER_ID DESC";
+    $limit != "null" ? $sql .= " LIMIT " . (int) $limit . "," . (int) $count : "";
     return getDatasFromQuery($sql);
 }
 
 function getCategoryById($id) {
-    $sql = "SELECT * FROM " . getCategoryTableName() . " WHERE CATEGORY_MASTER_ID = $id";
-    return getDataFromQuery($sql);
+    $sql = "SELECT * FROM " . getCategoryTableName() . " WHERE CATEGORY_MASTER_ID = ?";
+    return getDataFromQuery($sql, array((int) $id));
 }
 
 function doesCategoryNameExist($categoryName, $exceptionId) {
-    $sql = "SELECT * FROM " . getCategoryTableName() . " WHERE CATEGORY_NAME = '$categoryName'";
+    $sql = "SELECT * FROM " . getCategoryTableName() . " WHERE CATEGORY_NAME = ?";
+    $params = array($categoryName);
     if ($exceptionId != "null") {
-        $sql .= " AND CATEGORY_MASTER_ID != $exceptionId";
+        $sql .= " AND CATEGORY_MASTER_ID != ?";
+        $params[] = (int) $exceptionId;
     }
-    $category = getDataFromQuery($sql);
+    $category = getDataFromQuery($sql, $params);
     if (sizeof($category) > 0) {
         return true;
     }
@@ -37,23 +39,23 @@ function addNewCategory($categoryName, $categoryDescription, $categoryImage, $ca
     $date = getCurrentDate($timestamp_format);
     $sql = "INSERT INTO " . getCategoryTableName() . " (CATEGORY_NAME,CATEGORY_DESCRIPTION,CATEGORY_IMAGE,CATEGORY_STATUS,"
             . "CATEGORY_CREATED_DATE,CATEGORY_CREATED_BY) "
-            . "VALUES('$categoryName','$categoryDescription','$categoryImage',$categoryStatus,'$date',$createdBy)";
-    return insert($sql);
+            . "VALUES(?,?,?,?,?,?)";
+    return insert($sql, array($categoryName, $categoryDescription, $categoryImage, (int) $categoryStatus, $date, (int) $createdBy));
 }
 
 function updateCategory($categoryName, $categoryDescription, $categoryImage, $categoryStatus, $categoryId) {
     $sql = "UPDATE " . getCategoryTableName() . " SET "
-            . "CATEGORY_NAME = '$categoryName',"
-            . "CATEGORY_DESCRIPTION = '$categoryDescription',"
-            . "CATEGORY_IMAGE = '$categoryImage',"
-            . "CATEGORY_STATUS = $categoryStatus "
-            . "WHERE CATEGORY_MASTER_ID = $categoryId";
-    return update($sql);
+            . "CATEGORY_NAME = ?,"
+            . "CATEGORY_DESCRIPTION = ?,"
+            . "CATEGORY_IMAGE = ?,"
+            . "CATEGORY_STATUS = ? "
+            . "WHERE CATEGORY_MASTER_ID = ?";
+    return update($sql, array($categoryName, $categoryDescription, $categoryImage, (int) $categoryStatus, (int) $categoryId));
 }
 
 function deleteCategory($categoryId) {
-    $sql = "DELETE FROM " . getCategoryTableName() . " WHERE CATEGORY_MASTER_ID = $categoryId";
-    return delete($sql);
+    $sql = "DELETE FROM " . getCategoryTableName() . " WHERE CATEGORY_MASTER_ID = ?";
+    return delete($sql, array((int) $categoryId));
 }
 
 function getNewFileName($date, $extension, $num) {
